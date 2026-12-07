@@ -5,7 +5,7 @@ import main
 from clustering_utils import DistanceMatrix
 
 
-def medoid_method(points, k, chunk_size=256):
+def medoid_method(points, k):
     points = np.asarray(points, dtype=float)
     n = len(points)
     if k < 1 or k > n:
@@ -23,14 +23,9 @@ def medoid_method(points, k, chunk_size=256):
         id_b = int(cluster_ids[slot_b])
         members_a = clusters[id_a]
         members_b = clusters[id_b]
-        cross_a = np.zeros(len(members_a))
-        cross_b = np.zeros(len(members_b))
-
-        for start in range(0, len(members_a), chunk_size):
-            end = min(start + chunk_size, len(members_a))
-            distances = cdist(points[members_a[start:end]], points[members_b])
-            cross_a[start:end] = distances.sum(axis=1)
-            cross_b += distances.sum(axis=0)
+        distances = cdist(points[members_a], points[members_b])
+        cross_a = distances.sum(axis=1)
+        cross_b = distances.sum(axis=0)
 
         members = np.concatenate((members_a, members_b))
         sums = np.concatenate((distance_sums[id_a] + cross_a, distance_sums[id_b] + cross_b))

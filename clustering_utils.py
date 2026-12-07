@@ -3,14 +3,10 @@ from scipy.spatial.distance import cdist
 
 
 class DistanceMatrix:
-    def __init__(self, points, chunk_size=256):
+    def __init__(self, points):
         self.size = len(points)
-        self.values = np.empty((self.size, self.size), dtype=np.float32)
         self.centers = np.asarray(points, dtype=float).copy()
-
-        for start in range(0, self.size, chunk_size):
-            end = min(start + chunk_size, self.size)
-            self.values[start:end] = cdist(self.centers[start:end], self.centers).astype(np.float32)
+        self.values = cdist(self.centers, self.centers)
 
         rows = np.arange(self.size)
         self.values[rows, rows] = np.inf
